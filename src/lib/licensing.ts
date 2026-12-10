@@ -37,6 +37,48 @@ function hashToFourDigits(raw: string): string {
   return String(num);
 }
 
+function getWebGLRenderer(): string {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      canvas.getContext('webgl') ||
+      (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
+    if (!gl) return '';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      const vendor = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || '';
+      const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '';
+      return `${vendor}|${renderer}`;
+    }
+    return String(gl.getParameter(gl.RENDERER) || '');
+  } catch {
+    return '';
+  }
+}
+
+function getWebHardwareFingerprint(): string {
+  const sw = typeof screen !== 'undefined' ? screen.width : 0;
+  const sh = typeof screen !== 'undefined' ? screen.height : 0;
+  const minDim = Math.min(sw, sh);
+  const maxDim = Math.max(sw, sh);
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const depth = typeof screen !== 'undefined' ? screen.colorDepth || 24 : 24;
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 0 : 0;
+  const mem =
+    typeof navigator !== 'undefined'
+      ? ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 0)
+      : 0;
+  const touch = typeof navigator !== 'undefined' ? navigator.maxTouchPoints || 0 : 0;
+  const tz =
+    typeof Intl !== 'undefined'
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+      : '';
+  const platform = typeof navigator !== 'undefined' ? navigator.platform || '' : '';
+  const gl = typeof document !== 'undefined' ? getWebGLRenderer() : '';
+
+  return [minDim, maxDim, dpr, depth, cores, mem, touch, tz, platform, gl].join('::');
+}
+
 export async function getPersistentDeviceId(): Promise<string> {
   if (Capacitor.isNativePlatform()) {
     try {
@@ -51,26 +93,17 @@ export async function getPersistentDeviceId(): Promise<string> {
         return id;
       }
     } catch {
-      // fall through to browser fallback
+      // fall through to deterministic hardware fallback
     }
   }
 
+  const stableId = hashToFourDigits(getWebHardwareFingerprint());
   try {
-    const existing = localStorage.getItem(DEVICE_STORAGE_KEY);
-    if (existing && /^\d{4}$/.test(existing)) {
-      return existing;
-    }
+    localStorage.setItem(DEVICE_STORAGE_KEY, stableId);
   } catch {
-    // ignore
+    // ignore storage write errors
   }
-
-  const randomFourDigit = String(Math.floor(1000 + Math.random() * 9000));
-  try {
-    localStorage.setItem(DEVICE_STORAGE_KEY, randomFourDigit);
-  } catch {
-    // ignore
-  }
-  return randomFourDigit;
+  return stableId;
 }
 
 export function normalizePhoneDigits(phone: string): string {
@@ -213,14 +246,11 @@ export function buildRegistrationWhatsAppUrl(params: {
 }): string {
   const target = (params.whatsappIntl || LICENSE_CONFIG.whatsappIntl).replace(/\D/g, '');
   const lines = [
-    'محترم ابو حماد گرافکس ڈیزائنر! السلام علیکم',
-    'مجھے Abu-Hamad Grfx Area Calculator کو لائف ٹائم ان لاک کروانا ہے۔',
-    '',
+    'محترم قدرت اللہ بھائی! میں نے رجسٹریشن کر لی ہے۔',
     `نام: ${params.fullName || '---'}`,
     `نمبر: ${params.phone || '---'}`,
     `ڈیوائس آئی ڈی: ${params.deviceId}`,
-    '',
-    'براہ کرم میرا ان لاک کوڈ بھیج دیں۔ شکریہ!',
+    'براہ کرم میرا ان لاک کوپن کوڈ بھیج دیں۔',
   ];
   return `https://wa.me/${target}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
