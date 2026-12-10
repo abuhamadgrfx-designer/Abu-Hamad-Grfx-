@@ -7,10 +7,13 @@ import {
   Copy,
   FileDown,
   ImageDown,
+  MapPin,
+  Phone,
   Plus,
   RotateCcw,
   Save,
   Share2,
+  User,
   X,
 } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -119,8 +122,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('calculator');
   const [selectedTriangleIdx, setSelectedTriangleIdx] = useState<number>(0);
   const [showAllValidation, setShowAllValidation] = useState<boolean>(false);
-  const [isSavingPlot, setIsSavingPlot] = useState<boolean>(false);
+  const [clientName, setClientName] = useState<string>('');
+  const [clientPhone, setClientPhone] = useState<string>('');
   const [plotTitleInput, setPlotTitleInput] = useState<string>('');
+  const [savedNotice, setSavedNotice] = useState<boolean>(false);
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [exportBusy, setExportBusy] = useState<'pdf' | 'jpg' | 'shareJpg' | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
@@ -226,8 +231,10 @@ export default function App() {
     setTriangles(Array.from({ length: 5 }, (_, i) => createEmptyTriangle(i)));
     setSelectedTriangleIdx(0);
     setShowAllValidation(false);
-    setIsSavingPlot(false);
+    setClientName('');
+    setClientPhone('');
     setPlotTitleInput('');
+    setSavedNotice(false);
   };
 
   const handleCalculateEnter = (e?: React.FormEvent) => {
@@ -255,8 +262,7 @@ export default function App() {
     }
   };
 
-  const handleConfirmSavePlot = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSavePlot = () => {
     if (breakdown.totalSqFt <= 0) return;
     const defaultName =
       lang === 'ur'
@@ -264,7 +270,9 @@ export default function App() {
         : `Plot Survey ${savedPlots.length + 1}`;
     const newPlot: SavedPlot = {
       id: `plot-${Date.now()}`,
-      title: plotTitleInput.trim() || defaultName,
+      title: plotTitleInput.trim() || clientName.trim() || defaultName,
+      clientName: clientName.trim() || undefined,
+      clientPhone: clientPhone.trim() || undefined,
       createdAt: new Date().toISOString(),
       unit,
       marlaStandard,
@@ -280,14 +288,17 @@ export default function App() {
       sarsaiPart: breakdown.sarsaiPart,
     };
     setSavedPlots((prev) => [newPlot, ...prev]);
-    setIsSavingPlot(false);
-    setPlotTitleInput('');
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2400);
   };
 
   const handleLoadPlot = (plot: SavedPlot) => {
     setUnit(plot.unit);
     setMarlaStandard(plot.marlaStandard);
     setTriangles(plot.triangles);
+    setClientName(plot.clientName ?? '');
+    setClientPhone(plot.clientPhone ?? '');
+    setPlotTitleInput(plot.title ?? '');
     setSelectedTriangleIdx(0);
     setShowAllValidation(false);
     setActiveTab('calculator');
@@ -304,6 +315,8 @@ export default function App() {
     marlaStandard,
     calculations,
     breakdown,
+    clientName: clientName.trim() || undefined,
+    clientPhone: clientPhone.trim() || undefined,
     plotTitle: plotTitleInput.trim() || undefined,
   });
 
@@ -876,65 +889,108 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Save Plot & Copy Text */}
-                    {isSavingPlot ? (
-                      <form
-                        onSubmit={handleConfirmSavePlot}
-                        className="space-y-2.5 border-t border-slate-100 pt-3"
-                      >
+                    {/* Client & Plot Details for PDF / JPG & Saved Records */}
+                    <div className="space-y-2.5 border-t border-slate-100 pt-3">
+                      <div className="text-xs font-semibold text-slate-700">
+                        {t.clientDetailsLabel}
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="clientNameInput"
+                            className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-slate-600"
+                          >
+                            <User className="h-3 w-3 text-emerald-700" />
+                            <span>{t.clientNameLabel}</span>
+                          </label>
+                          <input
+                            id="clientNameInput"
+                            type="text"
+                            value={clientName}
+                            onChange={(e) => setClientName(e.target.value)}
+                            placeholder={t.clientNamePlaceholder}
+                            className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 sm:text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="clientPhoneInput"
+                            className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-slate-600"
+                          >
+                            <Phone className="h-3 w-3 text-emerald-700" />
+                            <span>{t.clientPhoneLabel}</span>
+                          </label>
+                          <input
+                            id="clientPhoneInput"
+                            type="tel"
+                            inputMode="tel"
+                            value={clientPhone}
+                            onChange={(e) => setClientPhone(e.target.value)}
+                            placeholder={t.clientPhonePlaceholder}
+                            className="font-mono-tabular min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 sm:text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="plotLocationInput"
+                          className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-slate-600"
+                        >
+                          <MapPin className="h-3 w-3 text-emerald-700" />
+                          <span>{t.plotLocationLabel}</span>
+                        </label>
                         <input
+                          id="plotLocationInput"
                           type="text"
                           value={plotTitleInput}
                           onChange={(e) => setPlotTitleInput(e.target.value)}
-                          placeholder={t.plotNamePlaceholder}
-                          className="min-h-[42px] w-full rounded-xl border border-slate-300 px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
-                          autoFocus
+                          placeholder={t.plotLocationPlaceholder}
+                          className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 sm:text-sm"
                         />
-                        <div className="flex gap-2">
-                          <button
-                            type="submit"
-                            className="min-h-[42px] flex-1 rounded-xl bg-emerald-800 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 cursor-pointer"
-                          >
-                            {t.saveConfirmBtn}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setIsSavingPlot(false)}
-                            className="min-h-[42px] rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                          >
-                            {t.cancel}
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => setIsSavingPlot(true)}
-                          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap cursor-pointer sm:text-sm"
-                        >
-                          <Save className="h-4 w-4 shrink-0" />
-                          <span>{t.savePlotBtn}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCopySummary}
-                          className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap cursor-pointer sm:text-sm"
-                        >
-                          {copiedSummary ? (
-                            <>
-                              <Check className="h-4 w-4 shrink-0 text-emerald-700" />
-                              <span className="text-emerald-700">{t.copiedNotice}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-4 w-4 shrink-0" />
-                              <span>{t.copySummaryBtn}</span>
-                            </>
-                          )}
-                        </button>
                       </div>
-                    )}
+                    </div>
+
+                    {/* Save Plot & Copy Text */}
+                    <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                      <button
+                        type="button"
+                        onClick={handleSavePlot}
+                        className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl px-3.5 text-xs font-semibold text-white transition-colors whitespace-nowrap cursor-pointer sm:text-sm ${
+                          savedNotice
+                            ? 'bg-emerald-700 hover:bg-emerald-800'
+                            : 'bg-slate-900 hover:bg-slate-800'
+                        }`}
+                      >
+                        {savedNotice ? (
+                          <>
+                            <Check className="h-4 w-4 shrink-0" />
+                            <span>{lang === 'ur' ? 'محفوظ ہو گیا!' : 'Saved!'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Save className="h-4 w-4 shrink-0" />
+                            <span>{t.savePlotBtn}</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCopySummary}
+                        className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap cursor-pointer sm:text-sm"
+                      >
+                        {copiedSummary ? (
+                          <>
+                            <Check className="h-4 w-4 shrink-0 text-emerald-700" />
+                            <span className="text-emerald-700">{t.copiedNotice}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4 shrink-0" />
+                            <span>{t.copySummaryBtn}</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
 
                     {/* HD PDF, HD JPG & Single Unclipped WhatsApp Share Button */}
                     <div className="border-t border-slate-100 pt-3 space-y-2">

@@ -77,6 +77,18 @@ export interface TranslationStrings {
   loadIntoCalc: string;
   deletePlot: string;
   trianglesCount: string;
+  clientDetailsLabel: string;
+  clientNameLabel: string;
+  clientNamePlaceholder: string;
+  clientPhoneLabel: string;
+  clientPhonePlaceholder: string;
+  plotLocationLabel: string;
+  plotLocationPlaceholder: string;
+  searchSavedPlaceholder: string;
+  searchNoMatch: string;
+  reportClientPrefix: string;
+  reportPhonePrefix: string;
+  reportPlotPrefix: string;
   guideTitle: string;
   guideFormulaTitle: string;
   guideFormulaDesc: string;
@@ -163,6 +175,18 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     loadIntoCalc: 'Load',
     deletePlot: 'Delete',
     trianglesCount: 'triangles',
+    clientDetailsLabel: 'Client & Plot Details (Included on PDF / JPG & Saved)',
+    clientNameLabel: 'Client Name',
+    clientNamePlaceholder: 'e.g. Haji Tariq Mehmood',
+    clientPhoneLabel: 'Mobile Number',
+    clientPhonePlaceholder: 'e.g. 0300-1234567',
+    plotLocationLabel: 'Plot / Location',
+    plotLocationPlaceholder: 'e.g. Chak 42 North',
+    searchSavedPlaceholder: 'Search by name, mobile number, or plot...',
+    searchNoMatch: 'No saved plots match your search.',
+    reportClientPrefix: 'Client',
+    reportPhonePrefix: 'Mobile',
+    reportPlotPrefix: 'Plot',
     guideTitle: 'Survey Reference & Conversion Guide',
     guideFormulaTitle: 'Three-Side Triangle Area Formula',
     guideFormulaDesc: 'Divide irregular land plots into triangles, measure all three sides (a, b, c) of each triangle, then sum the individual areas.',
@@ -271,6 +295,18 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     loadIntoCalc: 'لوڈ کریں',
     deletePlot: 'حذف کریں',
     trianglesCount: 'مثلث',
+    clientDetailsLabel: 'گاہک اور پلاٹ کی تفصیل (PDF / JPG اور محفوظ ریکارڈ کے لیے)',
+    clientNameLabel: 'گاہک / مالک کا نام',
+    clientNamePlaceholder: 'مثلاً حاجی طارق محمود',
+    clientPhoneLabel: 'موبائل نمبر',
+    clientPhonePlaceholder: 'مثلاً 0300-1234567',
+    plotLocationLabel: 'پلاٹ / جگہ',
+    plotLocationPlaceholder: 'مثلاً چک 42 شمالی',
+    searchSavedPlaceholder: 'نام، موبائل نمبر یا جگہ سے تلاش کریں...',
+    searchNoMatch: 'تلاش کے مطابق کوئی محفوظ رقبہ نہیں ملا۔',
+    reportClientPrefix: 'نام',
+    reportPhonePrefix: 'موبائل',
+    reportPlotPrefix: 'پلاٹ',
     guideTitle: 'زمینی پیمائش اور پیمانہ گائیڈ',
     guideFormulaTitle: 'تین اضلاع سے مثلث کا رقبہ نکالنے کا طریقہ',
     guideFormulaDesc: 'غیر ہموار زمین کو مثلثوں میں تقسیم کریں، ہر مثلث کے تینوں اضلاع (a, b, c) ناپیں اور تمام مثلثوں کا رقبہ جمع کریں۔',

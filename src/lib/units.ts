@@ -63,6 +63,8 @@ export interface TotalAreaBreakdown {
 export interface SavedPlot {
   id: string;
   title: string;
+  clientName?: string;
+  clientPhone?: string;
   createdAt: string;
   unit: UnitScale;
   marlaStandard: MarlaStandard;

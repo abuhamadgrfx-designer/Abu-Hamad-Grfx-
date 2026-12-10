@@ -18,6 +18,8 @@ export interface ReportPayload {
   calculations: TriangleCalculation[];
   breakdown: TotalAreaBreakdown;
   plotTitle?: string;
+  clientName?: string;
+  clientPhone?: string;
 }
 
 function loadLogoImage(): Promise<HTMLImageElement | null> {
@@ -61,11 +63,25 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCanvasElement> {
-  const { lang, t, unit, marlaStandard, calculations, breakdown, plotTitle } = payload;
+  const {
+    lang,
+    t,
+    unit,
+    marlaStandard,
+    calculations,
+    breakdown,
+    plotTitle,
+    clientName,
+    clientPhone,
+  } = payload;
   const isRtl = lang === 'ur';
   const validRows = calculations
     .map((calc, idx) => ({ calc, index: idx + 1 }))
     .filter((item) => item.calc.status === 'valid');
+
+  const hasClientDetails = Boolean(
+    clientName?.trim() || clientPhone?.trim() || plotTitle?.trim()
+  );
 
   const width = 1800;
   const pad = 72;
@@ -75,7 +91,7 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
   const tableH = tableHeaderH + Math.max(1, validRows.length) * rowH;
 
   const headerH = 230;
-  const metaH = 110;
+  const metaH = hasClientDetails ? 172 : 110;
   const heroResultH = 190;
   const cardsH = 260;
   const footerH = 90;
@@ -158,17 +174,42 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
   ctx.fillStyle = '#F1F5F9';
   ctx.fill();
 
-  ctx.fillStyle = '#0F172A';
-  ctx.font = `600 26px ${fontSans}`;
-  const infoTitle = plotTitle?.trim()
-    ? `${plotTitle.trim()} · ${t.unitNames[unit]}`
-    : `${t.scaleLabel}: ${t.unitNames[unit]}`;
-  ctx.fillText(infoTitle, isRtl ? width - pad - 32 : pad + 32, cursorY + 46);
+  const infoX = isRtl ? width - pad - 32 : pad + 32;
+  if (hasClientDetails) {
+    const clientParts: string[] = [];
+    if (clientName?.trim()) clientParts.push(`${t.reportClientPrefix}: ${clientName.trim()}`);
+    if (clientPhone?.trim()) clientParts.push(`${t.reportPhonePrefix}: ${clientPhone.trim()}`);
 
-  ctx.fillStyle = '#475569';
-  ctx.font = `500 22px ${fontSans}`;
-  const stdText = `${t.marlaStandardLabel}: ${marlaStandard === 272.25 ? t.marlaStd272 : t.marlaStd225}`;
-  ctx.fillText(stdText, isRtl ? width - pad - 32 : pad + 32, cursorY + 84);
+    ctx.fillStyle = '#065F46';
+    ctx.font = `700 30px ${fontSans}`;
+    ctx.fillText(
+      clientParts.join('   ·   ') || `${t.reportPlotPrefix}: ${plotTitle?.trim()}`,
+      infoX,
+      cursorY + 48
+    );
+
+    let subLineY = cursorY + 94;
+    if (clientParts.length > 0 && plotTitle?.trim()) {
+      ctx.fillStyle = '#0F172A';
+      ctx.font = `600 25px ${fontSans}`;
+      ctx.fillText(`${t.reportPlotPrefix}: ${plotTitle.trim()}`, infoX, subLineY);
+      subLineY += 42;
+    }
+
+    ctx.fillStyle = '#475569';
+    ctx.font = `500 22px ${fontSans}`;
+    const scaleLine = `${t.scaleLabel}: ${t.unitNames[unit]}   ·   ${t.marlaStandardLabel}: ${marlaStandard === 272.25 ? t.marlaStd272 : t.marlaStd225}`;
+    ctx.fillText(scaleLine, infoX, subLineY);
+  } else {
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `600 26px ${fontSans}`;
+    ctx.fillText(`${t.scaleLabel}: ${t.unitNames[unit]}`, infoX, cursorY + 46);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = `500 22px ${fontSans}`;
+    const stdText = `${t.marlaStandardLabel}: ${marlaStandard === 272.25 ? t.marlaStd272 : t.marlaStd225}`;
+    ctx.fillText(stdText, infoX, cursorY + 84);
+  }
 
   cursorY += metaH + 36;
 
@@ -469,7 +510,7 @@ export async function shareReportJpgFile(
 }
 
 export function buildWhatsAppTextSummary(payload: ReportPayload): string {
-  const { t, unit, calculations, breakdown, plotTitle } = payload;
+  const { t, unit, calculations, breakdown, plotTitle, clientName, clientPhone } = payload;
   const lines = calculations
     .map((c, idx) =>
       c.status === 'valid'
@@ -481,7 +522,9 @@ export function buildWhatsAppTextSummary(payload: ReportPayload): string {
 
   return [
     `*Abu-Hamad Grfx Area Calculator*`,
-    plotTitle ? `*${plotTitle}*` : null,
+    clientName?.trim() ? `${t.reportClientPrefix}: *${clientName.trim()}*` : null,
+    clientPhone?.trim() ? `${t.reportPhonePrefix}: ${clientPhone.trim()}` : null,
+    plotTitle?.trim() ? `${t.reportPlotPrefix}: ${plotTitle.trim()}` : null,
     `${t.scaleLabel}: ${t.unitNames[unit]}`,
     '',
     lines,
