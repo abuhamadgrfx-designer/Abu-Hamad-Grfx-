@@ -60,10 +60,10 @@ export interface TranslationStrings {
   exportSectionLabel: string;
   downloadPdfBtn: string;
   downloadJpgBtn: string;
-  sharePdfBtn: string;
   shareJpgBtn: string;
   exportingLabel: string;
   exportDoneLabel: string;
+  exportDownloadedFallback: string;
   previewTitle: string;
   previewEmpty: string;
   previewHint: string;
@@ -143,13 +143,13 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     cancel: 'Cancel',
     copySummaryBtn: 'Copy Text',
     copiedNotice: 'Copied!',
-    exportSectionLabel: 'Save & WhatsApp Share (HD)',
-    downloadPdfBtn: 'Save HD PDF',
-    downloadJpgBtn: 'Save HD JPG',
-    sharePdfBtn: 'WhatsApp / Share PDF',
-    shareJpgBtn: 'WhatsApp / Share JPG',
+    exportSectionLabel: 'Save & Share Report (HD)',
+    downloadPdfBtn: 'Save PDF',
+    downloadJpgBtn: 'Save JPG',
+    shareJpgBtn: 'WhatsApp Share (HD JPG)',
     exportingLabel: 'Preparing...',
     exportDoneLabel: 'Saved to device!',
+    exportDownloadedFallback: 'JPG saved — attach it in WhatsApp!',
     previewTitle: 'Geometry Preview',
     previewEmpty: 'Enter 3 valid sides to preview the scaled triangle geometry.',
     previewHint: 'Click any valid triangle row to inspect its proportions.',
@@ -251,13 +251,13 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     cancel: 'منسوخ',
     copySummaryBtn: 'متن کاپی کریں',
     copiedNotice: 'کاپی ہو گیا!',
-    exportSectionLabel: 'ایچ ڈی پی ڈی ایف / جے پی جی اور واٹس ایپ شیئر',
+    exportSectionLabel: 'ایچ ڈی رپورٹ محفوظ اور شیئر کریں',
     downloadPdfBtn: 'PDF محفوظ کریں',
     downloadJpgBtn: 'JPG محفوظ کریں',
-    sharePdfBtn: 'واٹس ایپ / شیئر PDF',
-    shareJpgBtn: 'واٹس ایپ / شیئر JPG',
+    shareJpgBtn: 'واٹس ایپ پر شیئر کریں (HD JPG)',
     exportingLabel: 'تیار ہو رہا ہے...',
-    exportDoneLabel: 'میموری میں محفوظ ہو گیا!',
+    exportDoneLabel: 'فائل محفوظ ہو گئی!',
+    exportDownloadedFallback: 'JPG محفوظ ہو گئی — اب واٹس ایپ میں بھیج دیں!',
     previewTitle: 'مثلث کا نقشہ',
     previewEmpty: 'نقشہ دیکھنے کے لیے کسی مثلث کے تینوں درست اضلاع درج کریں۔',
     previewHint: 'کسی بھی درست مثلث پر کلک کر کے اس کا تناسب دیکھیں۔',

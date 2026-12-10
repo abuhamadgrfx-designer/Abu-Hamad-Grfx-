@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { jsPDF } from 'jspdf';
 import type { Language, TranslationStrings } from './i18n';
 import type {
@@ -44,6 +47,19 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = res.indexOf(',');
+      resolve(commaIdx !== -1 ? res.slice(commaIdx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Failed to read blob as base64'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCanvasElement> {
   const { lang, t, unit, marlaStandard, calculations, breakdown, plotTitle } = payload;
   const isRtl = lang === 'ur';
@@ -51,7 +67,7 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
     .map((calc, idx) => ({ calc, index: idx + 1 }))
     .filter((item) => item.calc.status === 'valid');
 
-  const width = 1800; // Crisp HD width
+  const width = 1800;
   const pad = 72;
   const contentW = width - pad * 2;
   const rowH = 74;
@@ -81,11 +97,9 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
       : "'Plus Jakarta Sans', 'Noto Naskh Arabic', sans-serif";
   const fontMono = "'JetBrains Mono', monospace";
 
-  // Page Background
   ctx.fillStyle = '#F8FAFC';
   ctx.fillRect(0, 0, width, totalHeight);
 
-  // Outer card surface
   drawRoundedRect(ctx, 28, 28, width - 56, totalHeight - 56, 36);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
@@ -93,7 +107,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
   ctx.strokeStyle = '#E2E8F0';
   ctx.stroke();
 
-  // Top Emerald Header Banner
   let cursorY = pad;
   drawRoundedRect(ctx, pad, cursorY, contentW, headerH, 28);
   ctx.fillStyle = '#064E3B';
@@ -141,7 +154,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
 
   cursorY += headerH + 36;
 
-  // Survey Info Strip
   drawRoundedRect(ctx, pad, cursorY, contentW, metaH, 20);
   ctx.fillStyle = '#F1F5F9';
   ctx.fill();
@@ -160,7 +172,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
 
   cursorY += metaH + 36;
 
-  // Triangles Breakdown Table
   drawRoundedRect(ctx, pad, cursorY, contentW, tableH, 22);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
@@ -168,7 +179,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
   ctx.strokeStyle = '#CBD5E1';
   ctx.stroke();
 
-  // Table Header
   ctx.save();
   drawRoundedRect(ctx, pad, cursorY, contentW, tableH, 22);
   ctx.clip();
@@ -202,7 +212,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
     ctx.fillText(h, colPositions[i], cursorY + 44);
   });
 
-  // Table Rows
   validRows.forEach((item, rIdx) => {
     const ry = cursorY + tableHeaderH + rIdx * rowH;
     if (rIdx % 2 === 1) {
@@ -236,7 +245,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
   ctx.restore();
   cursorY += tableH + 40;
 
-  // Hero Combined Breakdown Card
   drawRoundedRect(ctx, pad, cursorY, contentW, heroResultH, 24);
   ctx.fillStyle = '#065F46';
   ctx.fill();
@@ -265,7 +273,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
 
   cursorY += heroResultH + 28;
 
-  // 2x3 Detailed Breakdown Cards Grid
   const gridCols = 3;
   const gap = 22;
   const cardW = (contentW - gap * (gridCols - 1)) / gridCols;
@@ -326,7 +333,6 @@ export async function renderReportCanvas(payload: ReportPayload): Promise<HTMLCa
 
   cursorY += cardsH + 40;
 
-  // Footer
   ctx.textAlign = 'center';
   ctx.fillStyle = '#64748B';
   ctx.font = `500 22px ${fontSans}`;
@@ -357,8 +363,7 @@ export async function generateReportPdfBlob(payload: ReportPayload): Promise<Blo
   const canvas = await renderReportCanvas(payload);
   const imgData = canvas.toDataURL('image/jpeg', 0.96);
 
-  // Use A4 portrait with custom fit or exact aspect-matched PDF page for crisp HD zoom
-  const pdfW = 210; // mm (A4 width)
+  const pdfW = 210;
   const pdfH = Math.max(140, (canvas.height * pdfW) / canvas.width);
 
   const pdf = new jsPDF({
@@ -381,6 +386,86 @@ export function triggerBlobDownload(blob: Blob, filename: string) {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export async function saveReportToDevice(
+  blob: Blob,
+  filename: string
+): Promise<'downloaded' | 'shared_to_save'> {
+  if (Capacitor.isNativePlatform()) {
+    const base64Data = await blobToBase64(blob);
+    try {
+      await Filesystem.writeFile({
+        path: `Abu-Hamad-Grfx/${filename}`,
+        data: base64Data,
+        directory: Directory.Documents,
+        recursive: true,
+      });
+      return 'downloaded';
+    } catch {
+      // Fallback: write to Cache and let native Share/Save handle saving
+      await Filesystem.writeFile({
+        path: filename,
+        data: base64Data,
+        directory: Directory.Cache,
+      });
+      const uriRes = await Filesystem.getUri({
+        path: filename,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: filename,
+        files: [uriRes.uri],
+      });
+      return 'shared_to_save';
+    }
+  }
+
+  triggerBlobDownload(blob, filename);
+  return 'downloaded';
+}
+
+export async function shareReportJpgFile(
+  blob: Blob,
+  filename: string,
+  dialogTitle: string
+): Promise<'shared' | 'downloaded_only'> {
+  // 1. Native Android/iOS APK via Capacitor Filesystem + Share
+  if (Capacitor.isNativePlatform()) {
+    const base64Data = await blobToBase64(blob);
+    await Filesystem.writeFile({
+      path: filename,
+      data: base64Data,
+      directory: Directory.Cache,
+    });
+    const uriRes = await Filesystem.getUri({
+      path: filename,
+      directory: Directory.Cache,
+    });
+    await Share.share({
+      title: 'Abu-Hamad Grfx Area Calculator',
+      files: [uriRes.uri],
+      dialogTitle,
+    });
+    return 'shared';
+  }
+
+  // 2. Mobile Chrome / Safari Web Share API (files-only for maximum WhatsApp compatibility)
+  const file = new File([blob], filename, { type: 'image/jpeg' });
+  const navShare = navigator as Navigator & {
+    canShare?: (data: ShareData) => boolean;
+  };
+  if (navShare.share && navShare.canShare && navShare.canShare({ files: [file] })) {
+    await navShare.share({
+      files: [file],
+      title: 'Abu-Hamad Grfx Area Calculator',
+    });
+    return 'shared';
+  }
+
+  // 3. Desktop fallback: save JPG directly (never send text-only WhatsApp when user wants JPG!)
+  triggerBlobDownload(blob, filename);
+  return 'downloaded_only';
 }
 
 export function buildWhatsAppTextSummary(payload: ReportPayload): string {

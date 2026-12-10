@@ -37,7 +37,7 @@ jobs:
 
       - name: Install Capacitor Android tooling
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core@^6.2.0 @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
+          npm install --no-save --legacy-peer-deps @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
           npx cap add android
 
       - name: Apply Abu-Hamad Grfx app icons and colors

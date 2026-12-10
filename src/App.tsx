@@ -23,7 +23,8 @@ import {
   buildWhatsAppTextSummary,
   generateReportJpgBlob,
   generateReportPdfBlob,
-  triggerBlobDownload,
+  saveReportToDevice,
+  shareReportJpgFile,
 } from './lib/reportExport';
 import {
   calculateTotalBreakdown,
@@ -121,7 +122,7 @@ export default function App() {
   const [isSavingPlot, setIsSavingPlot] = useState<boolean>(false);
   const [plotTitleInput, setPlotTitleInput] = useState<string>('');
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
-  const [exportBusy, setExportBusy] = useState<'pdf' | 'jpg' | 'sharePdf' | 'shareJpg' | null>(null);
+  const [exportBusy, setExportBusy] = useState<'pdf' | 'jpg' | 'shareJpg' | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -317,7 +318,7 @@ export default function App() {
     try {
       const blob = await generateReportPdfBlob(getReportPayload());
       const stamp = new Date().toISOString().slice(0, 10);
-      triggerBlobDownload(blob, `Abu-Hamad-Area-Report-${stamp}.pdf`);
+      await saveReportToDevice(blob, `Abu-Hamad-Area-Report-${stamp}.pdf`);
       showTempExportNotice(t.exportDoneLabel);
     } finally {
       setExportBusy(null);
@@ -330,52 +331,30 @@ export default function App() {
     try {
       const blob = await generateReportJpgBlob(getReportPayload());
       const stamp = new Date().toISOString().slice(0, 10);
-      triggerBlobDownload(blob, `Abu-Hamad-Area-Report-${stamp}.jpg`);
+      await saveReportToDevice(blob, `Abu-Hamad-Area-Report-${stamp}.jpg`);
       showTempExportNotice(t.exportDoneLabel);
     } finally {
       setExportBusy(null);
     }
   };
 
-  const handleShareFileOrWhatsApp = async (format: 'pdf' | 'jpg') => {
+  const handleShareWhatsAppJpg = async () => {
     if (breakdown.totalSqFt <= 0 || exportBusy) return;
-    setExportBusy(format === 'pdf' ? 'sharePdf' : 'shareJpg');
-    const payload = getReportPayload();
+    setExportBusy('shareJpg');
     const stamp = new Date().toISOString().slice(0, 10);
 
     try {
-      const blob =
-        format === 'pdf'
-          ? await generateReportPdfBlob(payload)
-          : await generateReportJpgBlob(payload);
-      const mimeType = format === 'pdf' ? 'application/pdf' : 'image/jpeg';
-      const fileName = `Abu-Hamad-Area-Report-${stamp}.${format}`;
-      const file = new File([blob], fileName, { type: mimeType });
-
-      const navShare = navigator as Navigator & {
-        canShare?: (data: ShareData) => boolean;
-      };
-
-      if (navShare.share && navShare.canShare && navShare.canShare({ files: [file] })) {
-        await navShare.share({
-          title: 'Abu-Hamad Grfx Area Calculator',
-          text: buildWhatsAppTextSummary(payload),
-          files: [file],
-        });
-        return;
+      const blob = await generateReportJpgBlob(getReportPayload());
+      const result = await shareReportJpgFile(
+        blob,
+        `Abu-Hamad-Area-Report-${stamp}.jpg`,
+        t.shareJpgBtn
+      );
+      if (result === 'downloaded_only') {
+        showTempExportNotice(t.exportDownloadedFallback);
       }
-
-      // Desktop / unsupported Web Share fallback: save file locally + open WhatsApp text link
-      triggerBlobDownload(blob, fileName);
-      showTempExportNotice(t.exportDoneLabel);
-      const waText = encodeURIComponent(buildWhatsAppTextSummary(payload));
-      const waLink = document.createElement('a');
-      waLink.href = `https://wa.me/?text=${waText}`;
-      waLink.target = '_blank';
-      waLink.rel = 'noopener noreferrer';
-      waLink.click();
     } catch {
-      // User dismissed share sheet cleanly
+      // User cancelled share sheet
     } finally {
       setExportBusy(null);
     }
@@ -957,9 +936,9 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* HD PDF, HD JPG & WhatsApp Sharing Section */}
-                    <div className="border-t border-slate-100 pt-3">
-                      <div className="mb-2 flex items-center justify-between">
+                    {/* HD PDF, HD JPG & Single Unclipped WhatsApp Share Button */}
+                    <div className="border-t border-slate-100 pt-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-slate-700">
                           {t.exportSectionLabel}
                         </span>
@@ -989,27 +968,17 @@ export default function App() {
                           <ImageDown className="h-4 w-4 shrink-0" />
                           <span>{exportBusy === 'jpg' ? t.exportingLabel : t.downloadJpgBtn}</span>
                         </button>
-
-                        <button
-                          type="button"
-                          disabled={exportBusy !== null}
-                          onClick={() => handleShareFileOrWhatsApp('pdf')}
-                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap cursor-pointer"
-                        >
-                          <Share2 className="h-4 w-4 shrink-0" />
-                          <span>{exportBusy === 'sharePdf' ? t.exportingLabel : t.sharePdfBtn}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={exportBusy !== null}
-                          onClick={() => handleShareFileOrWhatsApp('jpg')}
-                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-3 text-xs font-semibold text-white transition-colors hover:bg-emerald-900 disabled:opacity-60 whitespace-nowrap cursor-pointer"
-                        >
-                          <Share2 className="h-4 w-4 shrink-0" />
-                          <span>{exportBusy === 'shareJpg' ? t.exportingLabel : t.shareJpgBtn}</span>
-                        </button>
                       </div>
+
+                      <button
+                        type="button"
+                        disabled={exportBusy !== null}
+                        onClick={handleShareWhatsAppJpg}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 disabled:opacity-60 whitespace-nowrap cursor-pointer sm:text-sm"
+                      >
+                        <Share2 className="h-4 w-4 shrink-0" />
+                        <span>{exportBusy === 'shareJpg' ? t.exportingLabel : t.shareJpgBtn}</span>
+                      </button>
                     </div>
                   </div>
                 ) : (
