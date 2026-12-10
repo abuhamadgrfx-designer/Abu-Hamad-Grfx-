@@ -7,6 +7,9 @@ on:
       - master
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build Abu-Hamad Grfx APK
@@ -77,7 +80,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Rename and upload APK artifact
+      - name: Rename APK output
         run: |
           mkdir -p release-apk
           cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/Abu-Hamad-Grfx-Area-Calculator.apk
@@ -88,3 +91,14 @@ jobs:
           name: Abu-Hamad-Grfx-Area-Calculator-APK
           path: release-apk/Abu-Hamad-Grfx-Area-Calculator.apk
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" \
+            release-apk/Abu-Hamad-Grfx-Area-Calculator.apk \
+            --title "Abu-Hamad Grfx Area Calculator ($TAG)" \
+            --notes "Offline bilingual land area calculator APK by Abu-Hamad Grfx." \
+            --latest
