@@ -18,10 +18,16 @@ import {
 } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { RegistrationLockScreen } from './components/RegistrationLockScreen';
 import { SavedPlotsView } from './components/SavedPlotsView';
 import { TriangleDiagram } from './components/TriangleDiagram';
 import { UnitGuideView } from './components/UnitGuideView';
 import { type Language, TRANSLATIONS } from './lib/i18n';
+import {
+  type StoredLicenseState,
+  getPersistentDeviceId,
+  loadLicenseState,
+} from './lib/licensing';
 import {
   buildWhatsAppTextSummary,
   generateReportJpgBlob,
@@ -129,10 +135,22 @@ export default function App() {
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [exportBusy, setExportBusy] = useState<'pdf' | 'jpg' | 'shareJpg' | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [licenseState, setLicenseState] = useState<StoredLicenseState | null>(null);
 
   const formRef = useRef<HTMLFormElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    let active = true;
+    void getPersistentDeviceId().then((deviceId) => {
+      if (!active) return;
+      setLicenseState(loadLicenseState(deviceId));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
@@ -315,6 +333,7 @@ export default function App() {
     marlaStandard,
     calculations,
     breakdown,
+    triangles,
     clientName: clientName.trim() || undefined,
     clientPhone: clientPhone.trim() || undefined,
     plotTitle: plotTitleInput.trim() || undefined,
@@ -393,6 +412,26 @@ export default function App() {
     if (status === 'incomplete' && showAllValidation) return t.errIncomplete;
     return null;
   };
+
+  if (!licenseState) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm font-medium text-slate-600">
+        {t.appName}
+      </div>
+    );
+  }
+
+  if (licenseState.status !== 'unlocked') {
+    return (
+      <RegistrationLockScreen
+        lang={lang}
+        t={t}
+        licenseState={licenseState}
+        onChangeLang={setLang}
+        onStateChange={setLicenseState}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-20 md:pb-10">
@@ -482,6 +521,14 @@ export default function App() {
                   <span>{t.readyOffline}</span>
                   <span aria-hidden="true">·</span>
                   <span>{t.unitNames[unit]}</span>
+                  {licenseState.fullName && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-medium text-emerald-800">
+                        {t.lockUnlockedMember}: {licenseState.fullName}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1068,6 +1115,10 @@ export default function App() {
         )}
 
         {activeTab === 'guide' && <UnitGuideView t={t} lang={lang} />}
+
+        <footer className="mt-8 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
+          Abu-Hamad Grfx · Area Calculator
+        </footer>
       </main>
 
       {/* Mobile Fixed Bottom Navigation Bar */}

@@ -89,6 +89,32 @@ export interface TranslationStrings {
   reportClientPrefix: string;
   reportPhonePrefix: string;
   reportPlotPrefix: string;
+  regTitle: string;
+  regSubtitle: string;
+  regNoticeOffline: string;
+  regFeeLabel: string;
+  regFeeValue: string;
+  regAccountLabel: string;
+  regAccountName: string;
+  regCopyNumber: string;
+  regCopiedNumber: string;
+  regNamePlaceholder: string;
+  regPhonePlaceholder: string;
+  regDeviceIdLabel: string;
+  regSubmitBtn: string;
+  regAlreadyHaveCode: string;
+  regNeedInternetErr: string;
+  regInvalidFieldsErr: string;
+  lockTitle: string;
+  lockSubtitle: string;
+  lockCodePlaceholder: string;
+  lockUnlockBtn: string;
+  lockWhatsAppBtn: string;
+  lockResetBtn: string;
+  lockResetConfirm: string;
+  lockInvalidCodeErr: string;
+  lockUnlockedMember: string;
+  ownerPortalBtn: string;
   guideTitle: string;
   guideFormulaTitle: string;
   guideFormulaDesc: string;
@@ -187,6 +213,32 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     reportClientPrefix: 'Client',
     reportPhonePrefix: 'Mobile',
     reportPlotPrefix: 'Plot',
+    regTitle: 'App Registration & Activation',
+    regSubtitle: 'One-time lifetime registration is required to use Abu-Hamad Grfx Area Calculator.',
+    regNoticeOffline: 'Internet is required once for registration. After unlocking, the app works 100% offline or online for life.',
+    regFeeLabel: 'One-Time Lifetime Fee',
+    regFeeValue: '550 PKR',
+    regAccountLabel: 'EasyPaisa Account',
+    regAccountName: 'Qudrat Ullah Khan',
+    regCopyNumber: 'Copy Number',
+    regCopiedNumber: 'Copied!',
+    regNamePlaceholder: 'Enter your full name',
+    regPhonePlaceholder: 'Enter your mobile number (e.g. 03001234567)',
+    regDeviceIdLabel: 'Device ID',
+    regSubmitBtn: 'Submit Registration',
+    regAlreadyHaveCode: 'Already paid? Enter Unlock Code',
+    regNeedInternetErr: 'Please connect to the internet for first-time registration.',
+    regInvalidFieldsErr: 'Please enter your name and a valid mobile number (at least 10 digits).',
+    lockTitle: 'Security Activation Lock',
+    lockSubtitle: 'Send your fee screenshot on WhatsApp to receive your lifetime unlock code.',
+    lockCodePlaceholder: 'Enter Unlock Code',
+    lockUnlockBtn: 'Unlock App for Life',
+    lockWhatsAppBtn: 'Get Unlock Code on WhatsApp',
+    lockResetBtn: 'Change Details / Re-register',
+    lockResetConfirm: 'Clear registration info and return to the form?',
+    lockInvalidCodeErr: 'Invalid unlock code. Please verify your mobile number, Device ID, and code.',
+    lockUnlockedMember: 'Lifetime License',
+    ownerPortalBtn: 'Owner Portal',
     guideTitle: 'Survey Reference & Conversion Guide',
     guideFormulaTitle: 'Three-Side Triangle Area Formula',
     guideFormulaDesc: 'Divide irregular land plots into triangles, measure all three sides (a, b, c) of each triangle, then sum the individual areas.',
@@ -307,6 +359,32 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
     reportClientPrefix: 'نام',
     reportPhonePrefix: 'موبائل',
     reportPlotPrefix: 'پلاٹ',
+    regTitle: 'ایپ رجسٹریشن اور لائف ٹائم ایکٹیویشن',
+    regSubtitle: 'اس کیلکولیٹر کو مستقل استعمال کرنے کے لیے ایک بار رجسٹریشن اور فیس کی ادائیگی لازمی ہے۔',
+    regNoticeOffline: 'پہلی بار رجسٹریشن کے لیے انٹرنیٹ ضروری ہے؛ ان لاک ہونے کے بعد آپ اسے زندگی بھر آف لائن یا آن لائن استعمال کر سکتے ہیں۔',
+    regFeeLabel: 'لائف ٹائم رجسٹریشن فیس',
+    regFeeValue: '550 روپے',
+    regAccountLabel: 'ایزی پیسہ اکاؤنٹ (EasyPaisa)',
+    regAccountName: 'Qudrat Ullah Khan',
+    regCopyNumber: 'نمبر کاپی کریں',
+    regCopiedNumber: 'کاپی ہو گیا!',
+    regNamePlaceholder: 'اپنا پورا نام لکھیں',
+    regPhonePlaceholder: 'اپنا موبائل نمبر درج کریں (مثلاً 03001234567)',
+    regDeviceIdLabel: 'ڈیوائس آئی ڈی (Device ID)',
+    regSubmitBtn: 'رجسٹریشن جمع کرائیں',
+    regAlreadyHaveCode: 'پہلے سے کوڈ موجود ہے؟ ان لاک اسکرین کھولیں',
+    regNeedInternetErr: 'پہلی بار رجسٹریشن کے لیے براہ کرم انٹرنیٹ آن کریں۔',
+    regInvalidFieldsErr: 'براہ کرم اپنا صحیح نام اور کم از کم 10 ہندسوں کا موبائل نمبر درج کریں۔',
+    lockTitle: 'سیکیورٹی لاک (ان لاک کوڈ)',
+    lockSubtitle: 'ایزی پیسہ فیس کا اسکرین شاٹ واٹس ایپ پر بھیج کر اپنا لائف ٹائم ان لاک کوڈ حاصل کریں۔',
+    lockCodePlaceholder: 'ان لاک کوڈ درج کریں',
+    lockUnlockBtn: 'ایپ لائف ٹائم ان لاک کریں',
+    lockWhatsAppBtn: 'واٹس ایپ سے کوڈ حاصل کریں',
+    lockResetBtn: 'معلومات تبدیل کریں / دوبارہ رجسٹریشن',
+    lockResetConfirm: 'کیا آپ واقعی موجودہ تفصیل صاف کر کے دوبارہ رجسٹریشن کرنا چاہتے ہیں؟',
+    lockInvalidCodeErr: 'غلط کوڈ! براہ کرم اپنا درست موبائل نمبر، ڈیوائس آئی ڈی اور ان لاک کوڈ چیک کریں۔',
+    lockUnlockedMember: 'لائف ٹائم ممبر',
+    ownerPortalBtn: 'ایڈمن کوڈ پینل',
     guideTitle: 'زمینی پیمائش اور پیمانہ گائیڈ',
     guideFormulaTitle: 'تین اضلاع سے مثلث کا رقبہ نکالنے کا طریقہ',
     guideFormulaDesc: 'غیر ہموار زمین کو مثلثوں میں تقسیم کریں، ہر مثلث کے تینوں اضلاع (a, b, c) ناپیں اور تمام مثلثوں کا رقبہ جمع کریں۔',
